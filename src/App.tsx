@@ -13,7 +13,7 @@ import * as hands from './lib/hands'
 import { listenForClap } from './lib/clap'
 import * as camera from './lib/camera'
 import * as kokoro from './lib/kokoro'
-import { TTS_ENGINE } from './config'
+import { TTS_ENGINE, BRIDGE_HTTP_URL } from './config'
 import { forTool, attention } from './lib/fillers'
 import {
   ask,
@@ -68,6 +68,14 @@ const NAME = '(?:jarvis|jarvys|jervis|travis|jarviss|java\'s|jarv)'
 const BARE_NAME = new RegExp(`^(?:hey|hi|ok|okay|yo)?\\s*${NAME}[\\s,.!?]*$`, 'i')
 /** A leading vocative on a real command: "Jarvis, what's the weather". */
 const LEADING_NAME = new RegExp(`^(?:hey|hi|ok|okay|yo)?\\s*${NAME}\\b[\\s,.:!?-]*`, 'i')
+/** "Shut down", "power off", "turn yourself off"… said as the whole command.
+ *  Handled here, never sent to the model, so it always works and costs nothing.
+ *  "Shut down my computer" does not match: only JARVIS itself is stopped. */
+const SHUTDOWN = new RegExp(
+  `^(?:please\\s+)?(?:shut\\s*down|power\\s+(?:off|down)|turn\\s+(?:yourself\\s+)?off|switch\\s+(?:yourself\\s+)?off|go\\s+offline)` +
+    `(?:\\s+(?:now|please|${NAME}))*[\\s.!]*$`,
+  'i',
+)
 
 export default function App() {
   const store = useStore
@@ -304,8 +312,29 @@ export default function App() {
       listen(AWAIT_SPEECH_MS)
       return
     }
+    if (SHUTDOWN.test(said)) {
+      void shutDown()
+      return
+    }
 
     void respond(said)
+  }
+
+  /** Say goodbye, stop the bridge and the dev server, and close the window. */
+  const shutDown = async () => {
+    goDormant()
+    store.getState().pushTurn({ id: newId(), role: 'user', text: 'Shut down' })
+    const bye = createSpeaker()
+    speaker.current = bye
+    bye.say('Shutting down, sir.')
+    await Promise.race([bye.end(), new Promise((r) => setTimeout(r, 4000))])
+    store.getState().setPhase('offline')
+    try {
+      await fetch(`${BRIDGE_HTTP_URL}/shutdown`, { method: 'POST' })
+    } catch {
+      /* already gone */
+    }
+    window.close()
   }
 
   const onPartial = (text: string) => {

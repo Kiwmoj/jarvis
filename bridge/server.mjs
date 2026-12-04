@@ -734,6 +734,22 @@ const handleRequest = async (req, res) => {
     return res.end()
   }
 
+  // "Shut down" from the page. Only the page itself may ask — a request must
+  // carry one of the allowed origins, so another website or a bare script
+  // can't turn JARVIS off. Exiting the bridge makes `npm start` stop the face
+  // too, and the desktop launcher closes the window.
+  if (req.method === 'POST' && req.url === '/shutdown') {
+    if (!origin) {
+      res.writeHead(403, cors)
+      return res.end('forbidden')
+    }
+    console.log('[jarvis] shut down by voice command')
+    res.writeHead(200, cors)
+    res.end('bye')
+    setTimeout(() => process.exit(0), 200)
+    return
+  }
+
   if (req.method === 'GET' && req.url === '/health') {
     // The browser reads this once at boot to decide which voice engine to use.
     // Both premium paths ride the same ElevenLabs key, so both flags track it:
