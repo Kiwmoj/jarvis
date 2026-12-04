@@ -102,8 +102,8 @@ export const USE_ELEVENLABS = flag(
  *     ONNX. Four proper British male voices and far better sound, nothing
  *     leaving the machine. MEASURED ON THIS MACHINE at q8/WebGPU it generates
  *     about 2.2x slower than realtime — "Yes, sir?" took 3.3 seconds and a
- *     thirteen-word sentence took nine. That is not a conversation, so it is
- *     not the default. Try `fp32` (see kokoro.ts) before enabling it; int8
+ *     thirteen-word sentence took nine. It is the default here for the voice,
+ *     but on a slow machine `system` answers faster. Try `fp32` (see kokoro.ts) before enabling it; int8
  *     quantisation often silently falls back to CPU on WebGPU, which is the
  *     likely cause.
  */
@@ -111,7 +111,10 @@ export const TTS_ENGINE: 'kokoro' | 'system' = choice(
   'VITE_TTS_ENGINE',
   import.meta.env.VITE_TTS_ENGINE,
   ['kokoro', 'system'] as const,
-  'system',
+  // Kokoro by default: the British neural voice is much closer to the
+  // character, and if it can't load or keeps failing, tts.ts falls back to the
+  // system voice on its own. Set VITE_TTS_ENGINE=system for the instant voice.
+  'kokoro',
 )
 
 /**
