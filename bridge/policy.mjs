@@ -153,6 +153,11 @@ export function decideTool(name, allowWrites = false) {
     // indicator the user can see for as long as it is live.
     if (server === 'jarvis_eyes') return true
 
+    // Memory, to-dos and the PC controls. Every tool there is bounded by
+    // construction (a JSON file of notes, media keys, apps from a fixed list),
+    // so none of them is the open-ended kind of effect allowWrites guards.
+    if (server === 'jarvis_home') return true
+
     const tool = mcpToolOf(name)
     if (EFFECTFUL_VERB.test(tool) && !VETO_EXEMPT.has(`${server}__${tool}`)) {
       return allowWrites

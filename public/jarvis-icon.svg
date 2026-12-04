@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#bff4ff"/>
+      <stop offset="0.6" stop-color="#2bd4ff"/>
+      <stop offset="1" stop-color="#0a5d8f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#0b2a3d"/>
+      <stop offset="1" stop-color="#03101a"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="124" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="#2bd4ff" stroke-width="6" opacity="0.9"/>
+  <!-- segmented coil ring -->
+  <circle cx="128" cy="128" r="92" fill="none" stroke="#5fe3ff" stroke-width="20"
+          stroke-dasharray="20 9.5" opacity="0.85"/>
+  <circle cx="128" cy="128" r="68" fill="none" stroke="#2bd4ff" stroke-width="4" opacity="0.8"/>
+  <!-- core -->
+  <circle cx="128" cy="128" r="60" fill="url(#glow)"/>
+  <circle cx="128" cy="128" r="26" fill="#ffffff"/>
+</svg>

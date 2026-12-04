@@ -168,6 +168,30 @@ A few things you can say:
 > to let them in, and `JARVIS_MCP_SERVERS` to choose which `~/.claude.json`
 > servers JARVIS gets.
 
+### Memory, to-dos, briefings and your PC
+
+Built in, no setup (the `jarvis_home` tools in `bridge/home.mjs`):
+
+- **Web search** — Claude's own `WebSearch`, for news, weather, prices and scores.
+- **Memory** — *"Remember I live in Chennai"*, *"Forget that"*, *"What do you know
+  about me?"*. Kept in `~/.jarvis/memory.json` and known in every conversation.
+- **To-dos** — *"Add buy milk to my list"*, *"I've done the milk"*, *"What's on my list?"*
+- **Morning briefing** — *"Good morning, Jarvis"*: the date, the weather for your
+  city, and your to-dos.
+- **PC controls (Windows)** — *"Volume to 30"*, *"Mute"*, *"Pause the music"*,
+  *"Next track"*, *"Open Notepad"*. Apps open only from a fixed list; there is no
+  free-form command.
+- **Shut down** — *"Jarvis, shut down"* closes JARVIS (never the PC).
+
+Leave them out with `JARVIS_DISABLE=home`.
+
+### Running as a desktop app
+
+`npm run desktop` (or `npm run desktop:writes`) starts everything in the
+background and opens JARVIS in its own window instead of a browser tab. Closing
+the window stops it. `node scripts/make-icon.mjs` rebuilds the icons in
+`public/` from `public/jarvis-icon.svg`.
+
 ### JARVIS controls the interface
 
 He drives the UI through MCP tools the bridge exposes:
@@ -236,7 +260,7 @@ Everything is optional in bridge mode. Frontend settings live in `.env.local`
 | `JARVIS_ALLOW_WRITES` | off | `1` allows effectful tools (see below) |
 | `JARVIS_MCP_SERVERS` | all configured | Comma-separated `~/.claude.json` servers to pass on; empty passes none |
 | `JARVIS_ACCOUNT_CONNECTORS` | off | `1` lets your claude.ai account's connectors join the session |
-| `JARVIS_DISABLE` | none | Comma-separated capabilities to leave out: `browser`, `camera`, `interface` |
+| `JARVIS_DISABLE` | none | Comma-separated capabilities to leave out: `browser`, `camera`, `interface`, `home` |
 | `JARVIS_ALLOWED_ORIGINS` | local dev | Extra WebSocket origins to accept |
 | `JARVIS_ALLOW_NO_ORIGIN` | off | Accept connections with no `Origin` header |
 | `JARVIS_WORKSPACE` | `~/.jarvis/workspace` | The agent's working directory; file tools are confined to it and the temp directory |
